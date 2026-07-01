@@ -20,6 +20,9 @@
 # production
 /build
 
+# cesium static assets (copied from node_modules via scripts/copy-cesium.mjs)
+/public/cesium
+
 # misc
 .DS_Store
 *.pem
@@ -32,6 +35,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel

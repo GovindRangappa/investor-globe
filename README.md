@@ -1,36 +1,84 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Investor Globe
 
-## Getting Started
+A live, interactive 3D Earth for investors. Rotate the globe, explore global events, and open AI-generated investor briefs for each headline.
 
-First, run the development server:
+## Local development
 
 ```bash
+npm install
+cp .env.example .env.local   # then fill in your keys
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Required | Description |
+|----------|----------|-------------|
+| `NEXT_PUBLIC_CESIUM_ION_TOKEN` | Recommended | [Cesium Ion](https://ion.cesium.com/tokens) token for high-quality globe imagery. Without it, OpenStreetMap fallback is used. |
+| `GEMINI_API_KEY` | Recommended | [Google AI Studio](https://aistudio.google.com/apikey) key for live investor briefs. Without it, template briefs are used. |
+| `GEMINI_MODEL` | Optional | Defaults to `gemini-3.5-flash`. |
 
-## Learn More
+Cesium static assets are copied automatically on `npm install` and `npm run build` via `scripts/copy-cesium.mjs`.
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy to Vercel (production)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The app is a standard Next.js 16 project and deploys cleanly to [Vercel](https://vercel.com).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### 1. Push to GitHub
 
-## Deploy on Vercel
+```bash
+git add .
+git commit -m "Investor Globe MVP"
+git remote add origin https://github.com/YOUR_USER/investor-globe.git
+git push -u origin master
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+### 2. Import on Vercel
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Go to [vercel.com/new](https://vercel.com/new) and import your GitHub repo.
+2. Framework preset: **Next.js** (auto-detected).
+3. Build command: `npm run build` (default).
+4. Install command: `npm install` (default — runs `postinstall` → copies Cesium assets).
+
+### 3. Set environment variables
+
+In the Vercel project → **Settings → Environment Variables**, add:
+
+- `NEXT_PUBLIC_CESIUM_ION_TOKEN` — Production + Preview
+- `GEMINI_API_KEY` — Production + Preview (server-only, no `NEXT_PUBLIC_` prefix)
+- `GEMINI_MODEL` — optional
+
+Redeploy after adding env vars.
+
+### 4. Verify production
+
+- Globe loads with imagery (Ion token) or OSM fallback
+- Feed card shows **Live GDELT feed** (not Mock)
+- Click an event → **Gemini AI brief** or Template with reason
+- **Regions on** toggle highlights land-fitted regions
+
+### Notes
+
+- **GDELT** may rate-limit; the server caches for 5 minutes and falls back gracefully.
+- **Gemini** briefs are generated on-demand and cached in server memory (resets on cold start).
+- `/api/events` and `/api/analysis` are dynamic server routes — no extra config needed on Vercel.
+
+## Scripts
+
+| Command | Purpose |
+|---------|---------|
+| `npm run dev` | Local dev server |
+| `npm run build` | Production build |
+| `npm run start` | Run production build locally |
+| `npm run build:regions` | Regenerate land-fitted region polygons (`src/data/regionLand.json`) |
+
+## Stack
+
+- Next.js 16, React 19, TypeScript, Tailwind CSS 4
+- CesiumJS — 3D globe
+- GDELT Doc API — live news
+- Google Gemini — investor briefs
+
+Educational market context only. Not financial advice.
